@@ -1,0 +1,52 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+
+    "if": {
+        "properties": {
+            "private": { "const": false }
+        }
+    },
+    "then": { 
+        "not" : {
+        "anyOf" : [
+            { "required": ["watchDate"] },
+            { "required": ["rating"] },
+            { "required": ["favorite"] }
+        ]
+    }
+    },
+
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "title": {
+            "type": "string"
+        },
+        "owner": {
+            "type": "integer"
+        },
+
+        "private": {
+            "type": "boolean"
+        },
+        
+        "watchDate": {
+            "type": "string",
+            "format": "date"
+        },
+        "rating": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+        },
+        "favorite": {
+            "default": false,
+            "type": "boolean"
+        }
+    },
+
+    
+    "required": ["id", "title", "owner", "private"]
+}

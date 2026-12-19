@@ -1,0 +1,498 @@
+openapi: 3.0.1
+info:
+  description: REST APIs for the interaction with the Film Manager service.
+  title: Film Manager
+  version: 1.0.0
+servers:
+- url: http://localhost:3001/
+paths:
+  /api/users/authenticator:
+    post:
+      operationId: authenticateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/user_schema"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/user_schema"
+          description: User authenticated successfully.
+        "401":
+          description: Invalid credentials.
+      summary: Authenticate a user
+      tags:
+      - Users
+      x-eov-operation-handler: controllers/UsersController
+  /api/films/public:
+    get:
+      operationId: getPublicFilms
+      parameters:
+      - explode: true
+        in: query
+        name: pageNo
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/film_schema"
+                type: array
+          description: List of public films.
+      summary: show public films
+      tags:
+      - ApiFilmsPublic
+      x-eov-operation-handler: controllers/ApiFilmsPublicController
+  /api/films/public/{filmId}:
+    get:
+      operationId: getSinglePublicFilm
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/film_schema"
+          description: Public film details.
+        "404":
+          description: Film not found or not public.
+      summary: show public film by id
+      tags:
+      - ApiFilmsPublic
+      x-eov-operation-handler: controllers/ApiFilmsPublicController
+  /api/films:
+    post:
+      operationId: createFilm
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/film_schema"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/film_schema"
+          description: Film created succesfully
+        "400":
+          description: Invalid request body
+        "401":
+          description: Unauthorized
+      security:
+      - cookieAuth: []
+      summary: Add a new film
+      tags:
+      - ApiFilms
+      x-eov-operation-handler: controllers/ApiFilmsController
+  /api/films/private:
+    get:
+      operationId: getPrivateFilms
+      parameters:
+      - explode: true
+        in: query
+        name: pageNo
+        required: false
+        schema:
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/film_schema"
+                type: array
+          description: List of private films.
+        "401":
+          description: Unauthorized
+      security:
+      - cookieAuth: []
+      summary: Retrieve private film
+      tags:
+      - ApiFilmsPrivate
+      x-eov-operation-handler: controllers/ApiFilmsPrivateController
+  /api/films/private/{filmId}:
+    delete:
+      operationId: deleteSinglePrivateFilm
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Private film deleted successfully.
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Film not found or not private.
+      security:
+      - cookieAuth: []
+      summary: Delete a private film
+      tags:
+      - ApiFilmsPrivate
+      x-eov-operation-handler: controllers/ApiFilmsPrivateController
+    get:
+      operationId: getSinglePrivateFilm
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/film_schema"
+          description: Private film details.
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Film not found or not private.
+      security:
+      - cookieAuth: []
+      summary: show private film by id
+      tags:
+      - ApiFilmsPrivate
+      x-eov-operation-handler: controllers/ApiFilmsPrivateController
+    put:
+      operationId: updateSinglePrivateFilm
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/film_schema"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/film_schema"
+          description: Private film updated successfully.
+        "400":
+          description: Invalid request body
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden
+        "404":
+          description: Film not found or not private.
+      security:
+      - cookieAuth: []
+      summary: update a private film
+      tags:
+      - ApiFilmsPrivate
+      x-eov-operation-handler: controllers/ApiFilmsPrivateController
+  /api/films/public/{filmId}/reviews:
+    get:
+      operationId: getFilmReviews
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/review_schema"
+                type: array
+          description: List of reviews for the public film.
+      summary: get reviews for a public film
+      tags:
+      - ApiReviews
+      x-eov-operation-handler: controllers/ApiReviewsController
+    post:
+      operationId: issueFilmReview
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/review_schema"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/review_schema"
+          description: Review issued succesfully
+        "400":
+          description: Invalid request body
+        "401":
+          description: Unauthorized
+        "404":
+          description: Film not found or not public.
+      security:
+      - cookieAuth: []
+      summary: issue review
+      tags:
+      - ApiReviews
+      x-eov-operation-handler: controllers/ApiReviewsController
+  /api/films/public/{filmId}/reviews/{reviewerId}:
+    delete:
+      operationId: deleteSingleReview
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      - explode: false
+        in: path
+        name: reviewerId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          description: Review deleted successfully.
+        "401":
+          description: Unauthorized.
+        "403":
+          description: Forbidden.
+        "404":
+          description: Review not found.
+        "409":
+          description: review already completed
+      security:
+      - cookieAuth: []
+      summary: delete review
+      tags:
+      - ApiReviews
+      x-eov-operation-handler: controllers/ApiReviewsController
+    get:
+      operationId: getSingleReview
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      - explode: false
+        in: path
+        name: reviewerId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/review_schema"
+          description: Review found.
+        "404":
+          description: Review not found.
+      summary: get single review
+      tags:
+      - ApiReviews
+      x-eov-operation-handler: controllers/ApiReviewsController
+    put:
+      operationId: updateSingleReview
+      parameters:
+      - explode: false
+        in: path
+        name: filmId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      - explode: false
+        in: path
+        name: reviewerId
+        required: true
+        schema:
+          type: integer
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/review_schema"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/review_schema"
+          description: Review updated successfully.
+        "400":
+          description: Invalid request body.
+        "401":
+          description: Unauthorized.
+        "403":
+          description: Forbidden.
+        "404":
+          description: Review not found.
+      security:
+      - cookieAuth: []
+      summary: complete review
+      tags:
+      - ApiReviews
+      x-eov-operation-handler: controllers/ApiReviewsController
+  /api:
+    get:
+      operationId: getFilmManager
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+          description: ""
+      summary: landing page
+      tags:
+      - ApiEntryPoint
+      x-eov-operation-handler: controllers/ApiEntryPointController
+components:
+  schemas:
+    user_schema:
+      example:
+        name: name
+        email: email
+        password: password
+        id: 0
+      properties:
+        name:
+          type: string
+        email:
+          format: email
+          type: string
+        password:
+          maxLength: 20
+          minLength: 6
+          type: string
+        id:
+          type: integer
+      required:
+      - email
+      - id
+      type: object
+    film_schema:
+      example:
+        id: 0
+        title: title
+        owner: 6
+        private: true
+        watchDate: 2000-01-23
+        rating: 1
+        favorite: false
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        owner:
+          type: integer
+        private:
+          type: boolean
+        watchDate:
+          format: date
+          type: string
+        rating:
+          maximum: 10
+          minimum: 0
+          type: integer
+        favorite:
+          default: false
+          type: boolean
+      required:
+      - id
+      - owner
+      - private
+      - title
+      type: object
+    review_schema:
+      example:
+        filmId: 0
+        reviewerId: 6
+        completed: true
+        reviewDate: 2000-01-23
+        rating: 1
+        review: review
+      properties:
+        filmId:
+          type: integer
+        reviewerId:
+          type: integer
+        completed:
+          type: boolean
+        reviewDate:
+          format: date
+          type: string
+        rating:
+          maximum: 10
+          minimum: 0
+          type: integer
+        review:
+          maxLength: 1000
+          type: string
+      required:
+      - filmId
+      type: object
+  securitySchemes:
+    cookieAuth:
+      description: Session cookie used to identify the authenticated user.
+      in: cookie
+      name: connect.sid
+      type: apiKey

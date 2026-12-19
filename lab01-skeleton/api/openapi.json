@@ -1,0 +1,558 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Film Manager",
+    "description": "REST APIs for the interaction with the Film Manager service.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3001/"
+    }
+  ],
+  "paths": {
+    "/api/users/authenticator" :{
+      "post": {
+        "summary": "Authenticate a user",
+        "tags": ["Users"],
+        "operationId": "authenticateUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json" :{
+              "schema": {
+                "$ref": "../json-schemas/user_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User authenticated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../json-schemas/user_schema.json"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials."
+          }
+        }
+      }
+    },
+    "/api/films/public" : {
+      "get": {
+        "summary": "show public films",
+        "tags": ["ApiFilmsPublic"],
+        "operationId": "getPublicFilms",
+        "parameters": [
+          {"name": "pageNo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of public films.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../json-schemas/film_schema.json" }
+                  }
+                }
+              }
+            }
+          
+        }
+      }
+    },
+    "/api/films/public/{filmId}" : {
+      "get":{
+        "summary": "show public film by id",
+        "tags": ["ApiFilmsPublic"],
+        "operationId": "getSinglePublicFilm",
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+        ],
+        "responses": {
+          "200": {
+            "description": "Public film details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../json-schemas/film_schema.json"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Film not found or not public."
+          }
+        }
+
+      }
+    },
+    "/api/films" : {
+      "post" : {
+        "summary": "Add a new film",
+        "tags": ["ApiFilms"],
+        "operationId": "createFilm",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json" :{
+              "schema": {
+                "$ref": "../json-schemas/film_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201" :{
+            "description": "Film created succesfully",
+            "content": {
+              "application/json" :{
+                "schema": {
+                  "$ref" : "../json-schemas/film_schema.json"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description": "Invalid request body"
+          },
+          "401" : {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/films/private" :{
+      "get": {
+        "summary": "Retrieve private film",
+        "tags": ["ApiFilmsPrivate"],
+        "operationId": "getPrivateFilms",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "pageNo",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer"
+          }
+        }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of private films.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../json-schemas/film_schema.json" }
+                  }
+                }
+              }
+            },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+
+    "/api/films/private/{filmId}" : {
+      "get":{
+        "summary": "show private film by id",
+        "tags": ["ApiFilmsPrivate"],
+        "operationId": "getSinglePrivateFilm",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private film details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../json-schemas/film_schema.json"
+                }
+              }
+            }
+          },
+          "401" :{
+            "description" : "Unauthorized"
+          },
+          "403" :{
+            "description" : "Forbidden"
+          },
+          "404": {
+            "description": "Film not found or not private."
+          }
+        }
+
+      },
+      "put": {
+        "summary": "update a private film",
+        "tags": ["ApiFilmsPrivate"],
+        "operationId": "updateSinglePrivateFilm",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json" :{
+              "schema": {
+                "$ref": "../json-schemas/film_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Private film updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../json-schemas/film_schema.json"
+                }
+              }
+            }
+          },
+          "400" :{
+            "description" : "Invalid request body"
+          },
+          "401" :{
+            "description" : "Unauthorized"
+          },
+          "403" :{
+            "description" : "Forbidden"
+          },
+          "404": {
+            "description": "Film not found or not private."
+          }
+        }
+
+      },
+      "delete": {
+        "summary": "Delete a private film",
+        "tags": ["ApiFilmsPrivate"],
+        "operationId": "deleteSinglePrivateFilm",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private film deleted successfully."
+          },
+          "401" :{
+            "description" : "Unauthorized"
+          },
+          "403" :{
+            "description" : "Forbidden"
+          },
+          "404": {
+            "description": "Film not found or not private."
+          }
+        }
+      }
+    },
+
+    "/api/films/public/{filmId}/reviews" :{
+      "get": {
+      "summary": "get reviews for a public film",
+      "tags": ["ApiReviews"],
+      "operationId": "getFilmReviews",
+      "parameters": [
+        {"name": "filmId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer" 
+        }
+      }
+      ],
+      "responses": {
+        "200": {
+          "description": "List of reviews for the public film.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "../json-schemas/review_schema.json" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "issue review",
+        "tags": ["ApiReviews"],
+        "operationId": "issueFilmReview",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json" :{
+              "schema": {
+                "$ref": "../json-schemas/review_schema.json"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201" :{
+            "description": "Review issued succesfully",
+            "content": {
+              "application/json" :{
+                "schema": {
+                  "$ref" : "../json-schemas/review_schema.json"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description": "Invalid request body"
+          },
+          "401" : {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Film not found or not public."
+          }
+        }
+      }
+    },
+
+    "/api/films/public/{filmId}/reviews/{reviewerId}":{
+      "get": {
+        "summary": "get single review",
+        "tags": ["ApiReviews"],
+        "operationId": "getSingleReview",
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {"name": "reviewerId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Review found.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../json-schemas/review_schema.json"
+              }
+            }
+          }
+        },
+        "404": {
+          "description": "Review not found."
+        }
+      }
+      },
+
+      "put": {
+        "summary": "complete review",
+        "tags": ["ApiReviews"],
+        "operationId": "updateSingleReview",
+        "security": [
+          { "cookieAuth" : []}
+        ],
+        "parameters": [
+          {"name": "filmId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {"name": "reviewerId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json" :{
+            "schema": {
+              "$ref": "../json-schemas/review_schema.json"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Review updated successfully.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../json-schemas/review_schema.json"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid request body."
+        },
+        "401": {
+          "description": "Unauthorized."
+        },
+        "403": {
+          "description": "Forbidden."
+        },
+        "404": {
+          "description": "Review not found."
+        }
+      }
+    },
+
+    "delete": {
+      "summary": "delete review",
+      "tags": ["ApiReviews"],
+      "operationId": "deleteSingleReview",
+      "security": [
+        { "cookieAuth" : []}
+      ],
+      "parameters": [
+        {"name": "filmId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      },
+      {"name": "reviewerId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        }
+      }
+    ],
+      "responses": {
+        "200": {
+          "description": "Review deleted successfully."
+        },
+        "401": {
+          "description": "Unauthorized."
+        },
+        "403": {
+          "description": "Forbidden."
+        },
+        "404": {
+          "description": "Review not found."
+        },
+        "409" :{
+          "description": "review already completed"
+        }
+      }
+      }
+    },
+    "/api" :{
+      "get": {
+        "summary": "landing page",
+        "tags": ["ApiEntryPoint"],
+        "operationId": "getFilmManager",
+        "responses": {
+          "200":{
+            "description": "",
+            "content": {
+              "application/json":{
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {},
+    "securitySchemes": {
+      "cookieAuth": {
+        "description": "Session cookie used to identify the authenticated user.",
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "connect.sid"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+
+{
+
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "type": "object",
+
+ "if" : {
+     "properties": {
+         "completed": { "const": true }
+     }
+ },
+ "then" : {
+    "required": ["reviewDate", "rating", "review"]
+ },
+
+ "properties": {
+    "filmId": {
+        "type": "integer"
+    },
+    "reviewerId": {
+        "type": "integer"
+    },
+    "completed": {
+        "type": "boolean"
+    },
+    "reviewDate": {
+        "type": "string",
+        "format": "date"
+    },
+    "rating": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10
+    },
+    "review": {
+        "type": "string",
+        "maxLength": 1000
+    }
+    
+},
+
+"required": ["filmId"]
+
+
+
+}
